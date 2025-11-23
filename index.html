@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Citizenship Study Buddy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+        .question-area {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            min-height: 100px;
+        }
+        .question {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .answer-area {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .answer-methods {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .method-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .multiple-choice {
+            text-align: left;
+            margin: 15px 0;
+        }
+        .choice-option {
+            display: block;
+            margin: 10px 0;
+            padding: 10px 15px;
+            background: #e9ecef;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .choice-option:hover {
+            background: #d1ecf1;
+            border-color: #3498db;
+        }
+        .choice-option.selected {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .start-btn {
+            background: #27ae60;
+            font-size: 20px;
+            padding: 20px 40px;
+            display: block;
+            margin: 10px auto;
+            width: 80%;
+        }
+        .start-btn:hover {
+            background: #229954;
+        }
+        .speak-btn {
+            background: #e74c3c;
+        }
+        .speak-btn:hover {
+            background: #c0392b;
+        }
+        .submit-btn {
+            background: #f39c12;
+        }
+        .submit-btn:hover {
+            background: #e67e22;
+        }
+        .feedback {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .correct {
+            background: #d5f4e6;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+        .incorrect {
+            background: #fadbd8;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        .user-answer {
+            font-style: italic;
+            margin: 10px 0;
+            color: #7f8c8d;
+        }
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        .or-divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        /* Hidden by default */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇺🇸 US Citizenship Study Buddy</h1>
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <div class="progress">Choose your study method:</div>
+            <div class="answer-area">
+                <button class="start-btn" onclick="startStudySession()">Take Practice Quiz</button>
+                <button class="start-btn" onclick="startStudyCards()" style="background: #9b59b6;">Study All Questions</button>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="color: #7f8c8d; margin: 10px 0;">
+                    <strong>Practice Quiz:</strong> 10 random questions with voice or multiple choice
+                </p>
+                <p style="color: #7f8c8d; margin: 10px 0;">
+                    <strong>Study Cards:</strong> Review all 100 questions with flashcards
+                </p>
+            </div>
+        </div>
+
+        <!-- Study Cards Screen -->
+        <div id="study-cards-screen" class="screen">
+            <div class="progress" id="card-progress">Question 1 of 100</div>
+            
+            <div class="card-container" style="perspective: 1000px; margin: 30px auto; max-width: 500px; height: 300px;">
+                <div class="flashcard" id="flashcard" onclick="flipCard()" style="
+                    width: 100%;
+                    height: 100%;
+                    position: relative;
+                    transform-style: preserve-3d;
+                    transition: transform 0.6s;
+                    cursor: pointer;
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                    border-radius: 10px;
+                ">
+                    <div class="card-front" style="
+                        position: absolute;
+                        width: 100%;
+                        height: 100%;
+                        backface-visibility: hidden;
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        text-align: center;
+                        padding: 30px;
+                        border-radius: 10px;
+                        font-size: 18px;
+                        font-weight: bold;
+                        box-sizing: border-box;
+                    ">
+                        <div>
+                            <div id="card-question">Loading question...</div>
+                            <div style="font-size: 14px; margin-top: 20px; opacity: 0.8;">
+                                Click to reveal answer →
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-back" style="
+                        position: absolute;
+                        width: 100%;
+                        height: 100%;
+                        backface-visibility: hidden;
+                        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                        color: white;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        text-align: center;
+                        padding: 30px;
+                        border-radius: 10px;
+                        transform: rotateY(180deg);
+                        font-size: 16px;
+                        box-sizing: border-box;
+                    ">
+                        <div>
+                            <div style="font-weight: bold; margin-bottom: 15px;">Answer:</div>
+                            <div id="card-answer">Loading answer...</div>
+                            <div style="font-size: 14px; margin-top: 20px; opacity: 0.8;">
+                                Click to flip back ←
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <button onclick="previousCard()" id="prev-btn" style="background: #95a5a6; margin-right: 20px;">
+                    ← Previous
+                </button>
+                <button onclick="nextCard()" id="next-btn-cards" style="background: #3498db; margin-left: 20px;">
+                    Next →
+                </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button onclick="returnToHome()" style="background: #27ae60;">
+                    Back to Home
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="study-screen" class="screen">
+            <div class="progress" id="progress">Question 1 of 10</div>
+            
+            <div class="question-area">
+                <div class="question" id="current-question">Loading question...</div>
+                <div style="text-align: center; margin-top: 10px;">
+                    <button onclick="repeatQuestion()" style="background: #8e44ad; padding: 8px 16px; font-size: 14px;">
+                        🔊 Repeat Question
+                    </button>
+                </div>
+            </div>
+
+            <div class="answer-methods">
+                <div class="method-title">Choose your answer method:</div>
+                
+                <div style="text-align: center; margin: 15px 0;">
+                    <button id="speak-btn" class="speak-btn" onclick="startListening()">
+                        🎤 Speak Your Answer
+                    </button>
+                    <div class="user-answer" id="user-answer"></div>
+                </div>
+
+                <div class="or-divider">- OR -</div>
+
+                <div class="multiple-choice" id="multiple-choice">
+                    <div style="font-weight: bold; margin-bottom: 10px;">Select the correct answer:</div>
+                    <div id="choice-options"></div>
+                    <button id="submit-choice" class="submit-btn" onclick="submitChoice()" style="display: none;">
+                        Submit Answer
+                    </button>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback" style="display: none;"></div>
+            
+            <div style="text-align: center;">
+                <button id="next-btn" onclick="nextQuestion()" style="display: none;">
+                    Next Question →
+                </button>
+                <button id="finish-btn" onclick="finishSession()" style="display: none;">
+                    Finish Session
+                </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button onclick="returnToHome()" style="background: #95a5a6; padding: 10px 20px;">
+                    🏠 Back to Home
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <h2 style="text-align: center;">Session Complete! 🎉</h2>
+            <div class="progress" id="final-score"></div>
+            <div class="answer-area">
+                <button class="start-btn" onclick="resetApp()">Start New Session</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = 'https://n8n.glitchlab.dev/webhook';
+        const GET_QUESTIONS_URL = `${API_BASE}/get-questions`;
+        const SAVE_ANSWER_URL = `${API_BASE}/save-answer`;
+
+        // App state
+        let currentSession = null;
+        let currentQuestionIndex = 0;
+        let sessionScore = 0;
+        let recognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let selectedChoice = null;
+
+        // Study Cards state
+        let studyCardsData = null;
+        let currentCardIndex = 0;
+        let cardFlipped = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initSpeechRecognition();
+            showScreen('welcome-screen');
+        });
+
+        // Show/hide screens
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize speech recognition
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onresult = function(event) {
+                    const userAnswer = event.results[0][0].transcript;
+                    document.getElementById('user-answer').textContent = `You said: "${userAnswer}"`;
+                    checkAnswer(userAnswer, 'voice');
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    document.getElementById('user-answer').textContent = 'Sorry, I couldn\'t hear you. Please try again or use multiple choice.';
+                    document.getElementById('speak-btn').disabled = false;
+                };
+            } else {
+                // Hide speech button if not supported
+                const speakBtn = document.getElementById('speak-btn');
+                if (speakBtn) {
+                    speakBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // Text-to-speech function
+        function speakText(text) {
+            if (speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Generate multiple choice options
+        function generateMultipleChoice(question) {
+            const correctAnswers = question.correct_answers;
+            const correctAnswer = correctAnswers[0];
+            
+            let wrongAnswers = [];
+            
+            if (question.question.toLowerCase().includes('president')) {
+                wrongAnswers = ['George Washington', 'Abraham Lincoln', 'Thomas Jefferson', 'John Adams', 'Franklin Roosevelt', 'Theodore Roosevelt'];
+            } else if (question.question.toLowerCase().includes('war')) {
+                wrongAnswers = ['Revolutionary War', 'World War I', 'World War II', 'Civil War', 'Korean War', 'Vietnam War'];
+            } else if (question.question.toLowerCase().includes('constitution')) {
+                wrongAnswers = ['Declaration of Independence', 'Bill of Rights', 'Articles of Confederation', 'Magna Carta'];
+            } else if (question.question.toLowerCase().includes('branch') || question.question.toLowerCase().includes('government')) {
+                wrongAnswers = ['Legislative', 'Executive', 'Judicial', 'Military', 'Supreme Court', 'Senate'];
+            } else if (question.question.toLowerCase().includes('ocean')) {
+                wrongAnswers = ['Atlantic Ocean', 'Pacific Ocean', 'Indian Ocean', 'Arctic Ocean'];
+            } else if (question.question.toLowerCase().includes('river')) {
+                wrongAnswers = ['Mississippi River', 'Missouri River', 'Colorado River', 'Ohio River'];
+            } else if (question.question.toLowerCase().includes('law')) {
+                wrongAnswers = ['Constitutional law', 'Federal law', 'State law', 'International law', 'Common law', 'Civil law'];
+            } else if (question.question.toLowerCase().includes('flag')) {
+                wrongAnswers = ['50 states', '13 colonies', 'Independence', 'Unity'];
+            } else if (question.question.toLowerCase().includes('declaration')) {
+                wrongAnswers = ['George Washington', 'Benjamin Franklin', 'John Adams', 'Alexander Hamilton'];
+            } else {
+                if (question.question.toLowerCase().includes('who')) {
+                    wrongAnswers = ['George Washington', 'Thomas Jefferson', 'Abraham Lincoln', 'Benjamin Franklin'];
+                } else if (question.question.toLowerCase().includes('what')) {
+                    wrongAnswers = ['Freedom', 'Democracy', 'Justice', 'Liberty'];
+                } else if (question.question.toLowerCase().includes('when')) {
+                    wrongAnswers = ['1776', '1787', '1791', '1865'];
+                } else {
+                    wrongAnswers = ['Choice A', 'Choice B', 'Choice C', 'Choice D'];
+                }
+            }
+            
+            // Filter out wrong answers that are too similar to correct answers
+            wrongAnswers = wrongAnswers.filter(answer => 
+                !correctAnswers.some(correct => 
+                    correct.toLowerCase().includes(answer.toLowerCase()) || 
+                    answer.toLowerCase().includes(correct.toLowerCase())
+                )
+            );
+            
+            // Take only 3 wrong answers
+            wrongAnswers = wrongAnswers.slice(0, 3);
+            
+            // Combine and shuffle
+            const allChoices = [correctAnswer, ...wrongAnswers];
+            return allChoices.sort(() => Math.random() - 0.5);
+        }
+
+        // Start study cards mode
+        async function startStudyCards() {
+            showScreen('study-cards-screen');
+            document.getElementById('card-question').textContent = 'Loading all questions...';
+            
+            try {
+                // Add mode=study parameter to get all questions
+                const studyUrl = `${GET_QUESTIONS_URL}?mode=study`;
+                console.log('Fetching study cards from:', studyUrl);
+                
+                const response = await fetch(studyUrl);
+                console.log('Response status:', response.status);
+                
+                // Check if response is ok
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Get response as text first
+                const responseText = await response.text();
+                console.log('Raw response length:', responseText.length);
+                
+                // Try to parse as JSON
+                if (!responseText.trim()) {
+                    throw new Error('Empty response from server');
+                }
+                
+                const data = JSON.parse(responseText);
+                console.log('Parsed data:', data);
+                
+                if (!data.questions || !Array.isArray(data.questions)) {
+                    throw new Error('Invalid data format: questions array not found');
+                }
+                
+                // Randomize the order of all questions for study cards
+                const shuffledQuestions = data.questions.sort(() => Math.random() - 0.5);
+                studyCardsData = shuffledQuestions;
+                currentCardIndex = 0;
+                cardFlipped = false;
+                
+                console.log('Study cards loaded:', studyCardsData.length, 'questions (randomized)');
+                
+                showCurrentCard();
+            } catch (error) {
+                console.error('Error loading questions for study cards:', error);
+                document.getElementById('card-question').textContent = 'Error loading questions';
+                
+                alert(`Error loading questions: ${error.message}\n\nPlease check:\n1. Is your n8n workflow running?\n2. Is the endpoint accessible?\n3. Check browser console for more details.`);
+                returnToHome();
+            }
+        }
+
+        // Show current card
+        function showCurrentCard() {
+            if (!studyCardsData || studyCardsData.length === 0) return;
+            
+            const card = studyCardsData[currentCardIndex];
+            const cardNumber = currentCardIndex + 1;
+            
+            document.getElementById('card-progress').textContent = `Question ${cardNumber} of ${studyCardsData.length}`;
+            document.getElementById('card-question').textContent = card.question;
+            document.getElementById('card-answer').textContent = card.correct_answers.join(' OR ');
+            
+            resetCard();
+            
+            document.getElementById('prev-btn').disabled = currentCardIndex === 0;
+            document.getElementById('next-btn-cards').disabled = currentCardIndex === studyCardsData.length - 1;
+        }
+
+        // Flip the card
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            cardFlipped = !cardFlipped;
+            
+            if (cardFlipped) {
+                flashcard.style.transform = 'rotateY(180deg)';
+            } else {
+                flashcard.style.transform = 'rotateY(0deg)';
+            }
+        }
+
+        // Reset card to front side
+        function resetCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.style.transform = 'rotateY(0deg)';
+            cardFlipped = false;
+        }
+
+        // Navigate cards
+        function previousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                showCurrentCard();
+            }
+        }
+
+        function nextCard() {
+            if (currentCardIndex < studyCardsData.length - 1) {
+                currentCardIndex++;
+                showCurrentCard();
+            }
+        }
+
+        // Return to home screen
+        function returnToHome() {
+            showScreen('welcome-screen');
+            studyCardsData = null;
+            currentCardIndex = 0;
+            cardFlipped = false;
+        }
+
+        // Start a new study session
+        async function startStudySession() {
+            showScreen('study-screen');
+            document.getElementById('current-question').textContent = 'Loading questions...';
+            
+            try {
+                const response = await fetch(GET_QUESTIONS_URL);
+                const data = await response.json();
+                
+                currentSession = data;
+                currentQuestionIndex = 0;
+                sessionScore = 0;
+                
+                showCurrentQuestion();
+            } catch (error) {
+                console.error('Error loading questions:', error);
+                alert('Error loading questions. Make sure your n8n workflow is running.');
+                returnToHome();
+            }
+        }
+
+        // Display the current question
+        function showCurrentQuestion() {
+            if (!currentSession || !currentSession.questions) return;
+            
+            const question = currentSession.questions[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+            
+            document.getElementById('progress').textContent = `Question ${questionNumber} of ${currentSession.total_questions}`;
+            document.getElementById('current-question').textContent = question.question;
+            document.getElementById('user-answer').textContent = '';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('finish-btn').style.display = 'none';
+            document.getElementById('speak-btn').style.display = recognition ? 'inline-block' : 'none';
+            document.getElementById('speak-btn').disabled = false;
+            document.getElementById('submit-choice').style.display = 'none';
+            
+            selectedChoice = null;
+            
+            const choices = generateMultipleChoice(question);
+            const choiceContainer = document.getElementById('choice-options');
+            choiceContainer.innerHTML = '';
+            
+            choices.forEach((choice, index) => {
+                const choiceElement = document.createElement('div');
+                choiceElement.className = 'choice-option';
+                choiceElement.textContent = choice;
+                choiceElement.onclick = () => selectChoice(choice, choiceElement);
+                choiceContainer.appendChild(choiceElement);
+            });
+
+            // Automatically read the question aloud
+            speakText(`Question ${questionNumber}. ${question.question}`);
+        }
+
+        // Repeat current question
+        function repeatQuestion() {
+            if (currentSession && currentSession.questions && currentSession.questions[currentQuestionIndex]) {
+                const question = currentSession.questions[currentQuestionIndex];
+                const questionNumber = currentQuestionIndex + 1;
+                speakText(`Question ${questionNumber}. ${question.question}`);
+            }
+        }
+
+        // Handle choice selection
+        function selectChoice(choice, element) {
+            // Remove previous selection
+            document.querySelectorAll('.choice-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select new choice
+            element.classList.add('selected');
+            selectedChoice = choice;
+            
+            // Show submit button
+            document.getElementById('submit-choice').style.display = 'inline-block';
+        }
+
+        // Submit multiple choice answer
+        function submitChoice() {
+            if (selectedChoice) {
+                checkAnswer(selectedChoice, 'choice');
+            }
+        }
+
+        // Start listening for voice input
+        function startListening() {
+            if (recognition) {
+                document.getElementById('speak-btn').disabled = true;
+                document.getElementById('user-answer').textContent = 'Listening... Please speak now.';
+                recognition.start();
+            } else {
+                alert('Speech recognition is not supported in your browser.');
+            }
+        }
+
+        // Check if answer is correct
+        function checkAnswer(userAnswer, method) {
+            const question = currentSession.questions[currentQuestionIndex];
+            const correctAnswers = question.correct_answers;
+            
+            let isCorrect = false;
+            
+            // Check if user answer matches any correct answer
+            for (let correctAnswer of correctAnswers) {
+                if (userAnswer.toLowerCase().includes(correctAnswer.toLowerCase()) ||
+                    correctAnswer.toLowerCase().includes(userAnswer.toLowerCase())) {
+                    isCorrect = true;
+                    break;
+                }
+            }
+            
+            // Update score
+            if (isCorrect) {
+                sessionScore++;
+            }
+            
+            // Show feedback
+            showFeedback(isCorrect, correctAnswers, userAnswer, method);
+            
+            // Save answer to backend (optional)
+            saveAnswer(question.question, userAnswer, isCorrect);
+            
+            // Show next button or finish button
+            if (currentQuestionIndex < currentSession.total_questions - 1) {
+                document.getElementById('next-btn').style.display = 'inline-block';
+            } else {
+                document.getElementById('finish-btn').style.display = 'inline-block';
+            }
+            
+            // Hide input methods
+            document.getElementById('speak-btn').style.display = 'none';
+            document.getElementById('submit-choice').style.display = 'none';
+        }
+
+        // Show feedback to user
+        function showFeedback(isCorrect, correctAnswers, userAnswer, method) {
+            const feedbackElement = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                feedbackElement.className = 'feedback correct';
+                feedbackElement.innerHTML = `
+                    ✅ Correct! <br>
+                    <small>Your answer: "${userAnswer}"</small>
+                `;
+            } else {
+                feedbackElement.className = 'feedback incorrect';
+                feedbackElement.innerHTML = `
+                    ❌ Incorrect. <br>
+                    <small>Your answer: "${userAnswer}"</small><br>
+                    <strong>Correct answer(s): ${correctAnswers.join(' OR ')}</strong>
+                `;
+            }
+            
+            feedbackElement.style.display = 'block';
+        }
+
+        // Save answer to backend
+        async function saveAnswer(question, answer, isCorrect) {
+            try {
+                await fetch(SAVE_ANSWER_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: currentSession.session_id,
+                        question: question,
+                        user_answer: answer,
+                        is_correct: isCorrect
+                    })
+                });
+            } catch (error) {
+                console.error('Error saving answer:', error);
+                // Continue anyway, don't block user experience
+            }
+        }
+
+        // Move to next question
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showCurrentQuestion();
+        }
+
+        // Finish the session
+        function finishSession() {
+            const percentage = Math.round((sessionScore / currentSession.total_questions) * 100);
+            
+            document.getElementById('final-score').innerHTML = `
+                You scored ${sessionScore} out of ${currentSession.total_questions} (${percentage}%)
+                ${percentage >= 70 ? '<br>🎉 Great job! You\'re ready for the test!' : '<br>📚 Keep studying! You\'ll get there!'}
+            `;
+            
+            showScreen('results-screen');
+        }
+
+        // Reset app to start screen
+        function resetApp() {
+            currentSession = null;
+            currentQuestionIndex = 0;
+            sessionScore = 0;
+            selectedChoice = null;
+            showScreen('welcome-screen');
+        }
+    </script>
+</body>
+</html>
